@@ -1,17 +1,47 @@
-# flutter_rest_api
+# Flutter REST API Practice
 
-A new Flutter project.
+A Dart/Flutter learning project that practises sending HTTP requests to the JSONPlaceholder demo REST API and converting JSON responses into Dart objects.
 
-## Getting Started
+## API operations demonstrated
 
-This project is a starting point for a Flutter application.
+- **GET** — fetch one todo by ID and retrieve the todo collection.
+- **POST** — submit a new todo.
+- **PUT** — submit an updated todo.
+- **DELETE** — send a delete request for a todo.
+- Filter the fetched in-memory list to identify completed todos.
 
-A few resources to get you started if this is your first Flutter project:
+The API calls are currently demonstrated from `main()` and their results are printed to the console. The Flutter screen is a minimal placeholder labelled “REST API Practice”; this repository is currently an API-learning exercise rather than a complete interactive todo UI.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Tech stack
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter and Dart
+- `http` package for HTTP requests
+- `dart:convert` for JSON decoding and encoding
+- [JSONPlaceholder](https://jsonplaceholder.typicode.com/) demo API
+
+## Run locally
+
+1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install).
+2. Clone the repository and open its root directory.
+3. Fetch dependencies and run:
+
+   ```bash
+   flutter pub get
+   flutter run
+   ```
+
+Watch the run/debug console for the request results.
+
+## Project structure
+
+- `lib/main.dart` — example sequence of API operations and minimal Flutter entry screen.
+- `lib/api_service.dart` — URL construction, GET/POST/PUT/DELETE requests, status checks, and JSON conversion.
+- `lib/todo.dart` — typed `Todo` model and `fromJson` factory.
+
+## Important note about the demo API
+
+JSONPlaceholder is a fake REST API intended for testing and learning. It simulates write operations; POST, PUT, and DELETE requests do not provide a persistent production database. No real user data is stored by this project.
+
+## Project status
+
+A focused learning project for HTTP methods, JSON serialization, asynchronous Dart, and REST API response handling.
