@@ -1,56 +1,38 @@
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
 import 'todo.dart';
 
 class ApiService {
-  final String baseUrl =
-      'https://jsonplaceholder.typicode.com';
+  ApiService({http.Client? client}) : _client = client ?? http.Client();
 
-  Uri getTodoUrl(int id) {
-    return Uri.parse(
-      '$baseUrl/todos/$id',
-    );
-  }
+  final http.Client _client;
+  final String baseUrl = 'https://jsonplaceholder.typicode.com';
+
+  Uri getTodoUrl(int id) => Uri.parse('$baseUrl/todos/$id');
 
   Future<dynamic> _getRequest(Uri url) async {
-    final response = await http.get(url);
+    final response = await _client.get(url);
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-      final data = jsonDecode(response.body);
-
-      return data;
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return jsonDecode(response.body);
     }
 
-    final errorData = response.body;
-
     throw Exception(
-      'GET request failed: ${response.statusCode} $errorData',
+      'GET request failed: ${response.statusCode} ${response.body}',
     );
   }
 
   Future<Todo> fetchTodo(int id) async {
-    final url = getTodoUrl(id);
-
-    final Map<String, dynamic> data =
-        await _getRequest(url);
-
-    return Todo.fromJson(data);
+    final data = await _getRequest(getTodoUrl(id));
+    return Todo.fromJson(data as Map<String, dynamic>);
   }
 
   Future<List<Todo>> fetchTodos() async {
-    final url = Uri.parse(
-      '$baseUrl/todos',
-    );
-
-    final response = await _getRequest(url);
-
-    final List<Map<String, dynamic>> data =
-        response.cast<Map<String, dynamic>>();
-
-    return data
-        .map((json) => Todo.fromJson(json))
-        .toList();
+    final response = await _getRequest(Uri.parse('$baseUrl/todos'));
+    final data = (response as List).cast<Map<String, dynamic>>();
+    return data.map(Todo.fromJson).toList();
   }
 
   Future<Todo> createTodo({
@@ -58,13 +40,9 @@ class ApiService {
     required String title,
     required bool completed,
   }) async {
-    final url = Uri.parse('$baseUrl/todos');
-
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+    final response = await _client.post(
+      Uri.parse('$baseUrl/todos'),
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'userId': userId,
         'title': title,
@@ -72,16 +50,11 @@ class ApiService {
       }),
     );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-      final data = jsonDecode(response.body);
-
-      return Todo.fromJson(data);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return Todo.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
     }
 
-    throw Exception(
-      'POST request failed: ${response.statusCode}',
-    );
+    throw Exception('POST request failed: ${response.statusCode}');
   }
 
   Future<Todo> updateTodo({
@@ -90,13 +63,9 @@ class ApiService {
     required String title,
     required bool completed,
   }) async {
-    final url = Uri.parse('$baseUrl/todos/$id');
-
-    final response = await http.put(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-      },
+    final response = await _client.put(
+      Uri.parse('$baseUrl/todos/$id'),
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'userId': userId,
         'title': title,
@@ -104,31 +73,20 @@ class ApiService {
       }),
     );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-      final data = jsonDecode(response.body);
-
-      return Todo.fromJson(data);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return Todo.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
     }
 
-    throw Exception(
-      'PUT request failed: ${response.statusCode}',
-    );
+    throw Exception('PUT request failed: ${response.statusCode}');
   }
 
-  Future<void> deleteTodo (int id) async {
-    final url = Uri.parse('$baseUrl/todos/$id');
-    final response = await http.delete(
-      url,
-    );
+  Future<void> deleteTodo(int id) async {
+    final response = await _client.delete(Uri.parse('$baseUrl/todos/$id'));
 
-    if(response.statusCode >= 200 &&
-    response.statusCode < 300) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return;
     }
 
-    throw Exception(
-      'Delete request failed: ${response.statusCode}',
-    );
+    throw Exception('Delete request failed: ${response.statusCode}');
   }
 }
